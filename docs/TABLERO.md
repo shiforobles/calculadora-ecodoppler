@@ -8,7 +8,9 @@ al terminar una tarea (ver `AGENTS.md`).
 
 ## Implementando ahora
 
-Nadie. (Regla: un solo asistente implementando a la vez.)
+| Tarea | Responsable | Rama | Desde |
+|---|---|---|---|
+| Prótesis según ASE 2024 (DVI en 3 zonas, tiempo de aceleración y AT/ET en aórtica, tabla de 3 niveles con PHT en mitral) — criterios aprobados por Lucas el 29/11 a partir de la diapositiva de la guía | Claude (chat App Eco doppler cardiaco) | `feat/protesis-ase2024` | 29/11 |
 
 ## Trabajo existente fuera de `main` (sin terminar)
 
