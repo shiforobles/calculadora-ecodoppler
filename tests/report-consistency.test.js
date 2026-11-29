@@ -192,3 +192,29 @@ test('editar un índice cancela procedencia aunque se restaure antes del recálc
     const p=screen();p.ui.miniCalc=new global.MiniCalculators();p.set('cont_diam_tsvi',20);p.set('cont_vti_tsvi',20);p.set('cont_vti_ao',80);p.ui.injectAVA();
     const original=p.get('ea_ava_index').value;p.set('ea_ava_index','0.55');p.set('ea_ava_index',original);p.set('peso',120);p.flush();assert.equal(p.get('ea_ava_index').value,original);
 });
+test('prótesis aórtica ASE 2024: AT y AT/ET entran al informe y a la conclusión', async () => {
+    for (const mode of ['lista','narrativo']) {
+        const p = screen(); p.ui.reportMode = mode;
+        p.set('prot_check',true); p.set('prot_posicion','aortica');
+        p.set('prot_vmax',4.9); p.set('prot_gm',58); p.set('prot_vti_pr',60); p.set('prot_vti_tsvi',10);
+        p.set('prot_at',140); p.set('prot_et',300); p.flush();
+        assert.equal(p.ui.state.protAlert,'Parámetros sugestivos de estenosis protésica significativa');
+        assert.equal(p.get('prot_atet_disp').textContent,'0.47');
+        await p.ui.generateReport();
+        const txt = p.get('resultado').value;
+        assert.match(txt,/estenosis protésica significativa/);
+        assert.match(txt,/(Tiempo|tiempo) de aceleración:? 140 ms/);
+        assert.match(txt,/AT\/ET:? 0\.47/);
+        clearTimeout(p.ui._calcDebounceTimer);
+    }
+});
+test('prótesis mitral ASE 2024: PHT entra al informe; el AT de aórtica no se cuela', async () => {
+    const p = screen(); p.ui.reportMode = 'lista';
+    p.set('prot_check',true); p.set('prot_posicion','mitral'); p.set('prot_at',140);
+    p.set('prot_vmax',2.7); p.set('prot_gm',14); p.set('prot_pht',230); p.flush();
+    assert.equal(p.ui.state.protAlert,'Parámetros sugestivos de estenosis protésica significativa');
+    await p.ui.generateReport();
+    const txt = p.get('resultado').value;
+    assert.match(txt,/PHT: 230 ms/); assert.doesNotMatch(txt,/aceleración: 140/);
+    clearTimeout(p.ui._calcDebounceTimer);
+});
