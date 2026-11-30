@@ -3,7 +3,7 @@
 Única fuente de verdad del estado del proyecto. Lo actualiza cada IA al tomar y
 al terminar una tarea (ver `AGENTS.md`).
 
-Última actualización: 26/11/2026 · Claude (chat Panel ecocardiográfico) ·
+Última actualización: 29/11/2026 · Claude (chat App Eco doppler cardiaco) ·
 `main` publicado en https://shiforobles.github.io/calculadora-ecodoppler/
 
 ## Implementando ahora
@@ -14,6 +14,7 @@ Nadie. (Regla: un solo asistente implementando a la vez.)
 
 | Tarea | Responsable | Rama / PR | Estado | Pruebas | Próximo paso |
 |---|---|---|---|---|---|
+| Prótesis según ASE 2024: DVI en 3 zonas, tiempo de aceleración y AT/ET (tiempo de eyección opcional) en aórtica, tabla de 3 niveles con PHT en mitral, informe con AT, AT/ET, PHT y EOA mitral | Claude (chat App Eco doppler cardiaco) | `feat/protesis-ase2024` · **PR #19** | Terminado 29/11. Vista previa: https://raw.githack.com/shiforobles/calculadora-ecodoppler/feat/protesis-ase2024/index.html | 90/90 en verde; navegador claro/oscuro con datos ficticios; informe sin prótesis idéntico a `main` (md5) | Lucas prueba la vista previa y revisa 3 decisiones del PR (discordancias → posible estenosis; AT/ET manda sobre AT; GM ≥20). Con su OK, merge y verificar Pages |
 | Impresión PDF y ayudas visuales de carga | Codex | `codex/imprimir-pdf` · PR #1 (borrador) | 4 commits del 29–30/10, sobre una base vieja: 15 commits detrás de `main` y **con conflictos**. El PR dice "no hacer merge sin aprobación" | Según el PR: 186 + 9 + 15 en verde (sobre la base vieja) | 1) **Quitar nombre y matrícula escritos en el código**: deben salir de ⚙️ (regla desde 69970cd). 2) Rebasar sobre `main` y resolver conflictos. 3) Lucas aprueba. Ojo: el texto del PR #1 en GitHub muestra la matrícula |
 | MCH simplificado | Claude (chat MCH) | `feat/mch` · **PR #7 (borrador)** · c66b5a1 | Terminado y ampliado 03/11 tras la prueba de Lucas: síntesis con gradientes y presiones, relación septo/PP con espesor máximo, patrón autocompletado, aviso de espesor (¿valoraste el TSVI?), lista de control, MCH conocida en Antecedentes, frase directa/compatible/sugestivo | 79/79 en verde; informes sin MCH idénticos | Lucas prueba la vista previa; revisión independiente con Claude Code (solo lectura); con su OK, merge. Sheets solo con estudio ficticio tras rotar Apps Script |
 | Módulo MCH (versión amplia) | Codex | `codex/modulo-mch` · sin PR | Reemplazada por `feat/mch` (base de trabajo) | — | Borrar la rama cuando se mergee #7 |
@@ -23,6 +24,7 @@ Nadie. (Regla: un solo asistente implementando a la vez.)
 
 ## Decisiones pendientes de Lucas
 
+- Prótesis ASE 2024: probar la vista previa de PR #19 y aprobar el merge.
 0. MCH: probar la vista previa de PR #7 y aprobar el merge.
 1. ~~MCH: ¿seguir la rama de Codex o el plan de Claude?~~ Resuelto 02/11: rama de Codex recortada, especificación aprobada en el chat MCH.
 2. Impresión PDF: ¿qué datos van en el membrete y de dónde salen? (hoy, escritos en el código).

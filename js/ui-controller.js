@@ -322,16 +322,12 @@ class UIController {
             protPosicion.addEventListener('change', () => {
                 const atContainer = document.getElementById('prot_at_container');
                 const phtContainer = document.getElementById('prot_pht_container');
-                if (protPosicion.value === 'aortica') {
-                    if (atContainer) atContainer.style.display = 'block';
-                    if (phtContainer) phtContainer.style.display = 'none';
-                } else if (protPosicion.value === 'mitral') {
-                    if (atContainer) atContainer.style.display = 'none';
-                    if (phtContainer) phtContainer.style.display = 'block';
-                } else {
-                    if (atContainer) atContainer.style.display = 'none';
-                    if (phtContainer) phtContainer.style.display = 'none';
-                }
+                const etContainer = document.getElementById('prot_et_container');
+                const aortica = protPosicion.value === 'aortica';
+                const mitral = protPosicion.value === 'mitral';
+                if (atContainer) atContainer.style.display = aortica ? 'block' : 'none';
+                if (etContainer) etContainer.style.display = aortica ? 'block' : 'none';
+                if (phtContainer) phtContainer.style.display = mitral ? 'block' : 'none';
                 this.calculateAll();
             });
         }
@@ -369,7 +365,7 @@ class UIController {
 
         // Prosthesis Calc Fields
         const protCalcFields = [
-            'prot_vmax', 'prot_gm', 'prot_vti_pr', 'prot_at', 'prot_pht',
+            'prot_vmax', 'prot_gm', 'prot_vti_pr', 'prot_at', 'prot_et', 'prot_pht',
             'prot_diam_tsvi', 'prot_vti_tsvi', 'prot_insuficiencia', 'prot_tipo'
         ];
         protCalcFields.forEach(fieldId => {
@@ -452,125 +448,114 @@ class UIController {
         const check = document.getElementById('prot_check');
         // Una evaluación sin mediciones no puede reutilizar la interpretación anterior.
         this.state.protAlert = null;
-        ['prot_dvi_disp', 'prot_eoa_disp', 'prot_ieoa_disp'].forEach(id => {
+        ['prot_dvi_disp', 'prot_eoa_disp', 'prot_ieoa_disp', 'prot_atet_disp'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.textContent = '-';
         });
-        ['prot_metrics', 'prot_feedback'].forEach(id => {
+        ['prot_metrics', 'prot_feedback', 'prot_detail'].forEach(id => {
             const el = document.getElementById(id);
-            if (el) { el.style.display = 'none'; if (id === 'prot_feedback') el.textContent = ''; }
+            if (el) { el.style.display = 'none'; if (id !== 'prot_metrics') el.textContent = ''; }
         });
         if (!check || !check.checked) return;
 
         const posEl = document.getElementById('prot_posicion');
         if (!posEl) return;
         const pos = posEl.value;
-        const vmax = parseFloat(document.getElementById('prot_vmax').value) || 0;
-        const gm = parseFloat(document.getElementById('prot_gm').value) || 0;
-        const vtiPr = parseFloat(document.getElementById('prot_vti_pr').value) || 0;
-        const diamTsvi = parseFloat(document.getElementById('prot_diam_tsvi').value) || 0;
-        const vtiTsvi = parseFloat(document.getElementById('prot_vti_tsvi').value) || 0;
+        const val = id => parseFloat(String(document.getElementById(id)?.value ?? '').replace(',', '.')) || 0;
+        const vmax = val('prot_vmax');
+        const gm = val('prot_gm');
+        const vtiPr = val('prot_vti_pr');
+        const diamTsvi = val('prot_diam_tsvi');
+        const vtiTsvi = val('prot_vti_tsvi');
+        const at = pos === 'aortica' ? val('prot_at') : 0;
+        const et = pos === 'aortica' ? val('prot_et') : 0;
+        const pht = pos === 'mitral' ? val('prot_pht') : 0;
         const bsa = this.state.bsa || 0;
 
         let dvi = 0;
         let eoa = 0;
         let ieoa = 0;
 
-        // Calculate DVI
+        // DVI: aórtica = VTI TSVI / VTI prótesis · mitral = VTI prótesis / VTI TSVI
         if (vtiPr > 0 && vtiTsvi > 0) {
-            if (pos === 'aortica') {
-                dvi = vtiTsvi / vtiPr;
-            } else if (pos === 'mitral') {
-                dvi = vtiPr / vtiTsvi;
-            }
+            if (pos === 'aortica') dvi = vtiTsvi / vtiPr;
+            else if (pos === 'mitral') dvi = vtiPr / vtiTsvi;
         }
 
-        // Calculate EOA
+        // EOA por continuidad
         if (diamTsvi > 0 && vtiTsvi > 0 && vtiPr > 0) {
             const areaTsvi = 0.785 * Math.pow(diamTsvi / 10, 2); // diam in mm -> area in cm²
             eoa = (areaTsvi * vtiTsvi) / vtiPr;
             if (bsa > 0) ieoa = eoa / bsa;
         }
 
-        // Display Metrics
         const dviDisp = document.getElementById('prot_dvi_disp');
         const eoaDisp = document.getElementById('prot_eoa_disp');
         const ieoaDisp = document.getElementById('prot_ieoa_disp');
-
+        const atetDisp = document.getElementById('prot_atet_disp');
+        const atetWrap = document.getElementById('prot_atet_wrap');
         if (dviDisp) dviDisp.textContent = dvi > 0 ? dvi.toFixed(2) : '-';
         if (eoaDisp) eoaDisp.textContent = eoa > 0 ? eoa.toFixed(2) : '-';
         if (ieoaDisp) ieoaDisp.textContent = ieoa > 0 ? ieoa.toFixed(2) : '-';
+        if (atetDisp) atetDisp.textContent = at > 0 && et > 0 ? (at / et).toFixed(2) : '-';
+        if (atetWrap) atetWrap.style.display = pos === 'aortica' ? '' : 'none';
 
         const metricsDiv = document.getElementById('prot_metrics');
         const feedbackDiv = document.getElementById('prot_feedback');
-
+        const detailDiv = document.getElementById('prot_detail');
         if (!metricsDiv || !feedbackDiv) return;
 
-        if (dvi > 0 || eoa > 0 || vmax > 0 || gm > 0) {
-            metricsDiv.style.display = 'block';
-            feedbackDiv.style.display = 'block';
-        } else {
-            metricsDiv.style.display = 'none';
-            feedbackDiv.style.display = 'none';
-            return;
+        const Evaluator = (typeof ProsthesisEvaluator !== 'undefined') ? ProsthesisEvaluator
+            : (typeof require === 'function' ? require('./prosthesis.js') : null);
+        const r = Evaluator ? Evaluator.evaluate({
+            posicion: pos, vmax, gm, dvi, eoa, ieoa, at, et, pht,
+            insuficiencia: document.getElementById('prot_insuficiencia')?.value || 'no',
+        }) : null;
+        if (!r) return;
+
+        metricsDiv.style.display = 'block';
+        feedbackDiv.style.display = 'block';
+        this.state.protAlert = r.informe;
+
+        const tono = r.nivel === 'normal' ? 'ok' : r.nivel === 'estenosis' ? 'danger' : 'warn';
+        feedbackDiv.className = `prot-feedback prot-feedback--${tono}`;
+        feedbackDiv.textContent = r.pantalla;
+
+        if (detailDiv) {
+            const lineas = [];
+            if (r.categorias) {
+                const nombres = ['normal', 'posible estenosis', 'sugiere estenosis significativa'];
+                const partes = Object.entries(r.categorias)
+                    .map(([k, c]) => `${Evaluator.CORTES_MITRAL[k].etiqueta}: ${nombres[c]}`);
+                if (partes.length) lineas.push(partes.join(' · '));
+            }
+            if (r.pico) lineas.push(`Pico ${r.pico === 'precoz' ? 'precoz' : 'tardío'}${r.atEt ? ` (AT/ET ${r.atEt.toFixed(2)})` : ` (AT ${at} ms)`}`);
+            lineas.push(...(r.notas || []));
+            detailDiv.textContent = lineas.join('\n');
+            detailDiv.style.display = lineas.length ? 'block' : 'none';
         }
+    }
 
-        // Diagnostic Suggestion algorithm
-        let isHighGradient = false;
-        if (pos === 'aortica' && (vmax >= 3 || gm > 20)) isHighGradient = true;
-        if (pos === 'mitral' && (vmax >= 1.9 || gm >= 5)) isHighGradient = true;
-
-        // Save alert text for Report Generation
-        this.state.protAlert = 'Parámetros hemodinámicos sugestivos de Normofunción';
-
-        let alertColor = '#059669'; // text-emerald-600
-        let alertBg = '#d1fae5'; // bg-emerald-100
-        let alertText = 'PARÁMETROS NORMOFUNCIONANTES';
-
+    /**
+     * Mediciones de prótesis que entran al informe solo si se cargaron:
+     * EOA (mitral), tiempo de aceleración y AT/ET (aórtica), PHT (mitral).
+     */
+    _protesisMedicionesExtra() {
+        const pos = document.getElementById('prot_posicion')?.value || '';
+        const raw = id => String(document.getElementById(id)?.value ?? '').trim();
+        const n = v => parseFloat(v.replace(',', '.')) || 0;
+        const out = { eoa: '', at: '', atEt: '', pht: '' };
         if (pos === 'aortica') {
-            if (dvi > 0 && dvi < 0.25 && isHighGradient) {
-                alertColor = '#dc2626'; alertBg = '#fee2e2';
-                alertText = 'POSIBLE OBSTRUCCIÓN / TROMBOSIS';
-                this.state.protAlert = 'Parámetros sugestivos de Obstrucción Protésica';
-            } else if (isHighGradient && dvi >= 0.25) {
-                if (ieoa > 0 && ieoa < 0.85) {
-                    alertColor = '#ea580c'; alertBg = '#ffedd5';
-                    alertText = ieoa < 0.65 ? 'MISMATCH (PPM) SEVERO' : 'MISMATCH (PPM) MODERADO';
-                    this.state.protAlert = 'Parámetros compatibles con Mismatch Paciente-Prótesis (PPM)';
-                } else {
-                    alertColor = '#ca8a04'; alertBg = '#fef9c3';
-                    alertText = 'POSIBLE ALTO FLUJO (Descartar Anemia/Sepsis)';
-                    this.state.protAlert = 'Parámetros sugerentes de estado de Alto Flujo';
-                }
-            }
+            const at = raw('prot_at'), et = raw('prot_et');
+            if (n(at) > 0) out.at = at;
+            if (n(at) > 0 && n(et) > 0) out.atEt = (n(at) / n(et)).toFixed(2);
         } else if (pos === 'mitral') {
-            if (dvi > 0 && dvi > 2.2 && isHighGradient) {
-                alertColor = '#dc2626'; alertBg = '#fee2e2';
-                alertText = 'POSIBLE OBSTRUCCIÓN / TROMBOSIS';
-                this.state.protAlert = 'Parámetros sugestivos de Obstrucción Protésica';
-            } else if (isHighGradient && dvi <= 2.2) {
-                if (ieoa > 0 && ieoa <= 1.2) {
-                    alertColor = '#ea580c'; alertBg = '#ffedd5';
-                    alertText = ieoa <= 0.9 ? 'MISMATCH (PPM) SEVERO' : 'MISMATCH (PPM) MODERADO';
-                    this.state.protAlert = 'Parámetros compatibles con Mismatch Paciente-Prótesis (PPM)';
-                } else {
-                    alertColor = '#ca8a04'; alertBg = '#fef9c3';
-                    alertText = 'POSIBLE ALTO FLUJO O REGURGITACIÓN';
-                    this.state.protAlert = 'Parámetros sugerentes de estado de Alto Flujo o Regurgitación intracardiaca';
-                }
-            }
-        } else {
-            // Tricuspide heuristics not fully standardized here, keep normal unless very high gradient
-            if (gm > 6) {
-                alertColor = '#dc2626'; alertBg = '#fee2e2';
-                alertText = 'ELEVACIÓN DE GRADIENTES - POSIBLE OBSTRUCCIÓN';
-                this.state.protAlert = 'Parámetros sugestivos de Obstrucción Protésica Tricuspídea';
-            }
+            const eoa = document.getElementById('prot_eoa_disp')?.textContent?.trim();
+            if (eoa && eoa !== '-') out.eoa = eoa;
+            const pht = raw('prot_pht');
+            if (n(pht) > 0) out.pht = pht;
         }
-
-        feedbackDiv.style.color = alertColor;
-        feedbackDiv.style.backgroundColor = alertBg;
-        feedbackDiv.textContent = alertText;
+        return out;
     }
 
     /**
@@ -1257,6 +1242,11 @@ class UIController {
                 let hParams = [];
                 if (pDvi && pDvi !== '-') hParams.push(`Doppler Index (DVI): ${pDvi}`);
                 if (pIeoa && pIeoa !== '-') hParams.push(`Área efectiva indexada (iEOA): ${pIeoa} cm²/m²`);
+                const ext = this._protesisMedicionesExtra();
+                if (ext.eoa) hParams.push(`Área efectiva (EOA): ${ext.eoa} cm²`);
+                if (ext.at) hParams.push(`Tiempo de aceleración: ${ext.at} ms`);
+                if (ext.atEt) hParams.push(`AT/ET: ${ext.atEt}`);
+                if (ext.pht) hParams.push(`PHT: ${ext.pht} ms`);
                 if (hParams.length > 0) prt += `${hParams.join('. ')}.\n`;
 
                 if (pInsEl.value !== 'no') {
@@ -3346,6 +3336,11 @@ class UIController {
             if (pGm)   protParams.push(`gradiente medio ${pGm} mmHg`);
             if (pDvi)  protParams.push(`DVI ${pDvi}`);
             if (pIeoa) protParams.push(`iEOA ${pIeoa} cm²/m²`);
+            const ext = this._protesisMedicionesExtra();
+            if (ext.eoa)  protParams.push(`EOA ${ext.eoa} cm²`);
+            if (ext.at)   protParams.push(`tiempo de aceleración ${ext.at} ms`);
+            if (ext.atEt) protParams.push(`AT/ET ${ext.atEt}`);
+            if (ext.pht)  protParams.push(`PHT ${ext.pht} ms`);
             if (protParams.length) protStr += `. Parámetros: ${protParams.join(', ')}`;
 
             // Regurgitación (peri)protésica — combina tipo (prot_insuficiencia) con grado (iaGrado) si es aórtica

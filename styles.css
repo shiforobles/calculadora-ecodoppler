@@ -727,6 +727,39 @@ input.invalid {
     border-left: 3px solid var(--color-warning);
 }
 
+/* Prótesis valvulares (ASE 2024): títulos y resultado a todo el ancho */
+#protesis_section .grid-span-4 {
+    grid-column: 1 / -1;
+}
+/* Resultado coloreado por gravedad */
+.prot-feedback {
+    padding: 12px;
+    border-radius: 6px;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 10px;
+    border-left: 4px solid transparent;
+}
+.prot-feedback--ok {
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+    border-left-color: var(--color-success);
+}
+.prot-feedback--warn {
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
+    border-left-color: var(--color-warning);
+}
+.prot-feedback--danger {
+    background: var(--color-error-bg);
+    color: var(--color-error-text);
+    border-left-color: var(--color-error);
+}
+.prot-detail {
+    white-space: pre-line;
+    margin-top: var(--spacing-sm);
+}
+
 .qc-alert-info {
     background: var(--color-info-bg);
     color: var(--color-info-text);

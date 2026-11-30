@@ -16,7 +16,7 @@
         rel="stylesheet">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="styles.css?v=18.8">
+    <link rel="stylesheet" href="styles.css?v=18.9">
 </head>
 
 <body>
@@ -882,8 +882,12 @@
                         <input type="number" id="prot_vti_pr" step="0.1" placeholder="Ej: 45">
                     </div>
                     <div class="form-group" id="prot_at_container">
-                        <label for="prot_at">Tiemp. Acel. (ms) [Aórt]</label>
+                        <label for="prot_at">Tiempo de aceleración (ms) <small class="hint">Pico precoz &lt;100</small></label>
                         <input type="number" id="prot_at" step="1" placeholder="Ej: 70">
+                    </div>
+                    <div class="form-group" id="prot_et_container">
+                        <label for="prot_et">Tiempo de eyección (ms) <small class="hint">Opc. · AT/ET &lt;0,37</small></label>
+                        <input type="number" id="prot_et" step="1" placeholder="Ej: 300">
                     </div>
                     <div class="form-group" id="prot_pht_container" style="display: none;">
                         <label for="prot_pht">PHT (ms) [Mitral]</label>
@@ -907,15 +911,15 @@
 
                     <!-- Resultado Visual -->
                     <div class="form-group grid-span-4">
-                        <div id="prot_feedback"
-                            style="display: none; padding: 12px; border-radius: 6px; font-weight: bold; text-align: center; margin-top: 10px;">
+                        <div id="prot_feedback" class="prot-feedback" style="display: none;">
                             <!-- Alert goes here -->
                         </div>
                         <div id="prot_metrics"
                             class="form-note" style="display: none;">
                             DVI: <span id="prot_dvi_disp">-</span> | EOA: <span id="prot_eoa_disp">-</span> cm² | iEOA:
-                            <span id="prot_ieoa_disp">-</span> cm²/m²
+                            <span id="prot_ieoa_disp">-</span> cm²/m²<span id="prot_atet_wrap"> | AT/ET: <span id="prot_atet_disp">-</span></span>
                         </div>
+                        <div id="prot_detail" class="form-note prot-detail" style="display: none;"></div>
                     </div>
                 </div>
             </div>
@@ -1651,7 +1655,8 @@
     <script src="js/motility-svg.js?v=16.2"></script>
     <script src="js/gemini-ai.js?v=18.2"></script>
     <script src="js/presets.js?v=1.0"></script>
-    <script src="js/ui-controller.js?v=19.26"></script>
+    <script src="js/prosthesis.js?v=1.0"></script>
+    <script src="js/ui-controller.js?v=19.27"></script>
     <script src="js/ui-extensions.js?v=16.1"></script>
     <script src="js/ui-lanus.js?v=16.1"></script>
     <script src="js/ui-aorta-display.js?v=16.0"></script>
