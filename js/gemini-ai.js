@@ -48,7 +48,7 @@ Función sistólica (campo "fevi_clasificacion"):
 - "severamente deprimida": FEy <30%.
 
 Dispositivo de conducción (campo "conduccion"):
-- Si es "Marcapasos" o "CDI": mencionarlo SIEMPRE en el párrafo 1, integrado en el primer párrafo (ej. "con catéter de marcapasos en VD"). Podés agregar que puede observarse movimiento septal paradójico secundario a estimulación desde el VD.
+- Si es "Marcapasos": mencionarlo SIEMPRE en el párrafo 1, integrado en el primer párrafo (ej. "con catéter de marcapasos en VD"). Podés agregar que puede observarse movimiento septal paradójico secundario a estimulación desde el VD.
 - Si es "BCRI": la alteración septal es por conducción, NO por isquemia. Mencionarlo en el contexto de motilidad.
 - Si es "Normal": no comentar la conducción.
 
