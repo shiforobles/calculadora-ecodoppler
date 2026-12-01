@@ -3,7 +3,7 @@
 Única fuente de verdad del estado del proyecto. Lo actualiza cada IA al tomar y
 al terminar una tarea (ver `AGENTS.md`).
 
-Última actualización: 26/11/2026 · Claude (chat Panel ecocardiográfico) ·
+Última actualización: 01/12/2026 · Claude (chat Antecedentes) ·
 `main` publicado en https://shiforobles.github.io/calculadora-ecodoppler/
 
 ## Implementando ahora
@@ -37,6 +37,7 @@ aórtica → mitral → VI/diástole (después de MCH).
 
 | Fecha | Qué | Commit / PR | Quién | Verificado |
 |---|---|---|---|---|
+| 01/12 | Antecedentes: el casillero «Marcapasos / CDI» pasa a «Marcapasos» (MCP ≠ CDI). Cambia la etiqueta, el texto de DATOS CLÍNICOS («portación de marcapasos») y la lista para IA; el guardado en Sheets sigue en la misma columna «Marcapasos» | fix/antecedente-marcapasos | Claude (chat Antecedentes) | 73/73 en verde |
 | 26/11 | Panel con planillas separadas: Doppler y Estrés leen cada una su planilla con clave (estrés usa la URL de la app de estrés + clave propia, y suma sin duplicar el historial CSV de la pestaña vieja); cajas «Conexión» con los pasos y el estado; barra de arriba en dos filas (ya no se corta el selector); tabla, orden, exportar y búsqueda según el modo; HC acepta «HC» o «HC- Nombre y Apellido». Script de estrés con lectura del panel: `eco-estres-cardiaco` 6c0cc0e | ver PR (fix/panel-planillas-separadas) | Claude (chat Panel ecocardiográfico) | 73/73 + batería de estrés (1200 casos, 0 fallas) + navegador con datos ficticios (sin configurar, conectado, 820 px). **Falta probar contra los Apps Script reales**: depende de los pasos de Lucas |
 | 10/11 | Selector «Institución» siempre visible al lado de Ventana Acústica, con alta en línea («＋ Agregar institución…»); la elegida vale todo el día y al día siguiente se marca en ámbar para volver a elegir | #16 | Claude (chat 03 · Seguridad) | 68/68 + navegador escritorio y celular. Informe sin cambios |
 | 10/11 | Panel con clave (el panel lee del Apps Script con clave, sin publicar la planilla) · Guardado confirmado con ID y sin duplicar reintentos · Decimales guardados como número · Columna «Institución» (lista en ⚙️) · `docs/CONTRATO-PLANILLA.md` | #15 | Claude (chat 03 · Seguridad) | 67/67 en verde + navegador con Apps Script ficticio. **Sin probar contra Apps Script real**: Lucas pega el código nuevo, crea la clave, hace nueva implementación y prueba con estudio ficticio. Informe sin cambios. Pendiente aparte: mejoras del panel (otro proyecto), distinguir medido vs preset |
